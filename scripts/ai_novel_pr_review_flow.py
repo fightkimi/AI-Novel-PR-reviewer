@@ -103,6 +103,12 @@ def merge_status_value(label):
     return values[label]
 
 
+def initial_story_status(env):
+    return env.get("TAPD_STORY_INITIAL_STATUS") or env.get(
+        "TAPD_STORY_STATUS_PENDING_REVIEW", "status_4"
+    )
+
+
 def user_field_value(display_name):
     if not display_name:
         return ""
@@ -296,6 +302,7 @@ def tapd_create_story(env, args):
     story = {
         "workspace_id": env["TAPD_WORKSPACE_ID"],
         "name": args.title,
+        "status": initial_story_status(env),
         "description": build_task_card_html(args),
         env["TAPD_FIELD_PR_LINK"]: args.pr_url,
         env["TAPD_FIELD_BRANCH_NAME"]: args.branch_name,

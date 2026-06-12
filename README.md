@@ -12,6 +12,8 @@ AI-Novel 的 TAPD + 企业微信合入审核自动化脚本。
 ## 当前规则
 
 - 一个 PR = 一个 TAPD 需求单 = 一个可验收需求点。
+- TAPD 需求类别固定使用 `AINovel需求管理`，配置 ID：`1142984557001000013`。
+- TAPD 新建需求的初始工作流状态为 `PR待审核`，API 值：`status_4`。
 - 内部审核群固定为 `AINovelPRReview`。
 - 群成员和通知对象只允许白名单：`LiuKun`、`RenLongYu`、`ChenMiao`、`Gpink`。
 - 禁止 `@all`。
@@ -20,6 +22,39 @@ AI-Novel 的 TAPD + 企业微信合入审核自动化脚本。
 - 企业微信群通知使用 `markdown`。企业微信 `appchat/send` 目前不支持 `template_card` 群消息。
 - 个人通知保留 `template_card`，用于打开 TAPD 需求和 PR。
 - 合入负责人是技术架构负责人。模块 owner / 技术架构负责人映射完成前，由调用方显式传入 reviewer 和 merge owner。
+
+## TAPD 配置
+
+本仓库不依赖 TAPD 页面模板自动套用。OpenAPI 创建需求时，脚本会直接写入专项需求类别、工作流状态、正文和必要字段。
+
+专项需求类别：
+
+```text
+AINovel需求管理 = 1142984557001000013
+```
+
+工作流状态：
+
+```text
+PR待审核 = status_4
+需修改 = status_5
+已合入 = status_6
+已关闭 = 待补充
+```
+
+创建需求时只依赖这些字段：
+
+```text
+标题
+详细描述
+PR链接
+分支名
+任务类型
+主Reviewer
+合入状态
+需求发起人
+状态 = PR待审核
+```
 
 ## 使用
 
@@ -69,4 +104,3 @@ python3 scripts/ai_novel_pr_review_flow.py \
 ```bash
 PYTHONPYCACHEPREFIX=/private/tmp/codex_pycache python3 -m py_compile scripts/ai_novel_pr_review_flow.py
 ```
-

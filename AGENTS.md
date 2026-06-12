@@ -19,6 +19,15 @@
 - 企业微信 `appchat/send` 群消息不要改成 `template_card`。该接口已验证会返回 `invalid message type`。
 - 群通知应保持简洁：发起人、任务类型、Reviewer、合入负责人、任务目标、改动摘要、改动范围、影响风险、验证方式、TAPD 需求链接。
 
+## TAPD 规则
+
+- 需求类别固定使用 `AINovel需求管理`：`1142984557001000013`。
+- 创建需求时显式写入工作流初始状态 `PR待审核=status_4`。
+- 当前已知状态值：`需修改=status_5`，`已合入=status_6`。
+- `已关闭` 的 origin_name 尚未确认；未确认前不要实现 PR closed 未合入自动关单。
+- OpenAPI 不依赖 TAPD 创建页模板自动套用，脚本必须直接写入必要字段。
+- 创建需求只需要标题、详细描述、PR 链接、分支名、任务类型、主 Reviewer、合入状态、需求发起人和状态。
+
 ## Owner 分配
 
 - 模块 owner / 技术架构负责人映射未固化前，不要自动猜负责人。
@@ -35,4 +44,3 @@ PYTHONPYCACHEPREFIX=/private/tmp/codex_pycache python3 -m py_compile scripts/ai_
 ```
 
 如执行真实 API 测试，只汇报 `errcode` / `errmsg` 和业务 ID，不打印 Secret。
-
