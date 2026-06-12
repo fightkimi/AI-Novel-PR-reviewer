@@ -16,6 +16,7 @@
 - `--send-wecom` 必须同时发送：
   - 个人 `template_card`：发给 reviewer 和合入负责人。
   - 内部审核群 `markdown`：发到固定群，并 @ reviewer 和合入负责人。
+- 个人 `template_card.horizontal_content_list` 不要超过 6 条，企业微信接口会拒绝超长卡片。
 - 企业微信 `appchat/send` 群消息不要改成 `template_card`。该接口已验证会返回 `invalid message type`。
 - 群通知应保持简洁：发起人、任务类型、Reviewer、合入负责人、任务目标、改动摘要、改动范围、影响风险、验证方式、TAPD 需求链接。
 

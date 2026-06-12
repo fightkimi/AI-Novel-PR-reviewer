@@ -398,13 +398,12 @@ def build_wecom_template_card(env, args, story_id):
         {"keyname": "发起人", "value": requester},
         {"keyname": "Reviewer", "value": reviewer},
     ]
-    if merge_owner:
+    if merge_owner and merge_owner != reviewer:
         horizontal_content.append({"keyname": "合入负责人", "value": merge_owner})
     horizontal_content.extend([
         {"keyname": "改动摘要", "value": change},
         {"keyname": "改动范围", "value": where},
         {"keyname": "影响风险", "value": impact},
-        {"keyname": "验证方式", "value": verification},
         {"keyname": "需求ID", "value": story_id or "-"},
     ])
 
