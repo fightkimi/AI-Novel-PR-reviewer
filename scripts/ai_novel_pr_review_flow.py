@@ -90,23 +90,14 @@ def task_type_value(label):
     return values[label]
 
 
-def merge_status_value(label):
-    values = {
-        "未创建PR": "未创建PR",
-        "待审核": "待审核",
-        "需修改": "需修改",
-        "已合入": "已合入",
-        "已关闭": "已关闭",
-    }
-    if label not in values:
-        raise ValueError(f"Unsupported merge status: {label}")
-    return values[label]
-
-
 def initial_story_status(env):
     return env.get("TAPD_STORY_INITIAL_STATUS") or env.get(
         "TAPD_STORY_STATUS_PENDING_REVIEW", "status_4"
     )
+
+
+def story_workitem_type_id(env):
+    return env.get("TAPD_WORKITEM_TYPE_ID") or env.get("TAPD_CATEGORY_ID", "")
 
 
 def user_field_value(display_name):
@@ -277,7 +268,7 @@ def build_task_card_html(args):
             '<li style="margin:3px 0;line-height:1.75;">PR 已创建并关联本 TAPD 需求单</li>',
             '<li style="margin:3px 0;line-height:1.75;">任务卡字段完整，且与 PR 内容一致</li>',
             '<li style="margin:3px 0;line-height:1.75;">验证方式包含真实命令 / 用例 / 结果</li>',
-            '<li style="margin:3px 0;line-height:1.75;">Reviewer 已确认，合入状态已同步</li>',
+            '<li style="margin:3px 0;line-height:1.75;">Reviewer 已确认，TAPD 工作流状态已同步</li>',
         ]
     )
 
@@ -308,12 +299,11 @@ def tapd_create_story(env, args):
         env["TAPD_FIELD_BRANCH_NAME"]: args.branch_name,
         env["TAPD_FIELD_TASK_TYPE"]: task_type_value(args.task_type),
         env["TAPD_FIELD_MAIN_REVIEWER"]: user_field_value(args.reviewer_display_name),
-        env["TAPD_FIELD_MERGE_STATUS"]: merge_status_value(args.merge_status),
         env["TAPD_FIELD_REQUESTER"]: user_field_value(args.requester_display_name),
     }
-    category_id = env.get("TAPD_CATEGORY_ID")
-    if category_id and not category_id.startswith("replace_with_"):
-        story["category_id"] = category_id
+    workitem_type_id = story_workitem_type_id(env)
+    if workitem_type_id and not workitem_type_id.startswith("replace_with_"):
+        story["workitem_type_id"] = workitem_type_id
 
     data = request_json(
         f"{TAPD_API}/stories",
@@ -428,8 +418,8 @@ def build_wecom_template_card(env, args, story_id):
             "desc": " · ".join(desc_parts),
         },
         "emphasis_content": {
-            "title": args.merge_status,
-            "desc": "合入状态",
+            "title": args.workflow_status,
+            "desc": "TAPD状态",
         },
         "quote_area": {
             "type": 1,
@@ -501,8 +491,8 @@ def build_wecom_appchat_textcard(env, args, story_id):
         '<div class="gray">--------------------------------</div>'
         f'<div class="normal">PR 待审核：{title}</div>'
         f'<div class="gray">{requester} 发起 · {html.escape(args.task_type)} · Reviewer {reviewer}</div>'
-        '<div class="highlight">待审核</div>'
-        '<div class="gray">合入状态</div>'
+        f'<div class="highlight">{html.escape(args.workflow_status)}</div>'
+        '<div class="gray">TAPD状态</div>'
         '<div class="gray">任务目标</div>'
         f'<div class="normal">{goal}</div>'
         '<div class="normal">一个 PR = 一个 TAPD 需求单 = 一个可验收需求点</div>'
@@ -553,7 +543,7 @@ def build_wecom_appchat_markdown(env, args, story_id):
             ">**PR 待审核：**" + title,
             assignment_line,
             ">",
-            f">合入状态：<font color=\"warning\">{args.merge_status}</font>",
+            f">TAPD状态：<font color=\"warning\">{args.workflow_status}</font>",
             ">",
             ">**任务目标**",
             f">{goal}",
@@ -645,7 +635,13 @@ def parse_args():
     parser.add_argument("--reviewer-display-name", required=True)
     parser.add_argument("--merge-owner-userid", default="")
     parser.add_argument("--merge-owner-display-name", default="")
-    parser.add_argument("--merge-status", default="待审核")
+    parser.add_argument(
+        "--workflow-status",
+        "--merge-status",
+        dest="workflow_status",
+        default="PR待审核",
+        help="Display label for the TAPD workflow status. --merge-status is kept as a compatibility alias.",
+    )
     parser.add_argument("--goal", default="完成本次 PR 对应的可验收需求点。")
     parser.add_argument("--change-summary", default="")
     parser.add_argument("--scope-summary", default="")
